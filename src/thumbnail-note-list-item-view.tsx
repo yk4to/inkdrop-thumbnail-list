@@ -1,3 +1,4 @@
+import type { NoteSearchHighlights } from '@inkdropapp/types'
 import classNames from 'classnames'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -13,21 +14,6 @@ const TEMPLATE_BOOK_ID: TemplateBookId = 'template'
 const NOTE_CONTENT_CACHE_LIMIT = 500
 const noteContentCache = new Map<string, NoteContent>()
 
-interface HighlightMarkPosition {
-  offStart: number
-  offEnd: number
-  line: number
-  chStart: number
-  chEnd: number
-}
-
-interface NoteWithFtsData extends Note {
-  _fts?: {
-    titleHighlights: HighlightMarkPosition[]
-    bodyHighlights: HighlightMarkPosition[]
-  }
-}
-
 interface NoteContent {
   data: Record<string, unknown>
   imageUrl?: string
@@ -35,13 +21,15 @@ interface NoteContent {
 
 interface ThumbnailNoteListItemViewProps {
   listSortKey: string
-  note: NoteWithFtsData
+  note: Note
+  /** Where a keyword search matched the note's title and body */
+  highlights?: NoteSearchHighlights
   focused: boolean
   active: boolean
-  onClick?: (e: React.MouseEvent, note: NoteWithFtsData) => void
-  onMiddleClick?: (e: React.MouseEvent, note: NoteWithFtsData) => void
-  onDblClick?: (e: React.MouseEvent, note: NoteWithFtsData) => void
-  onContextMenu?: (e: React.MouseEvent, note: NoteWithFtsData) => void
+  onClick?: (e: React.MouseEvent, note: Note) => void
+  onMiddleClick?: (e: React.MouseEvent, note: Note) => void
+  onDblClick?: (e: React.MouseEvent, note: Note) => void
+  onContextMenu?: (e: React.MouseEvent, note: Note) => void
   onTagListItemClick?: (e: React.MouseEvent, tagId: string) => void
 }
 
@@ -49,7 +37,7 @@ function normalizeImageUrl(imageUrl: string | undefined) {
   return imageUrl?.replace(/^inkdrop:\/\/file:/, 'inkdrop-file://')
 }
 
-function readNoteContent(note: NoteWithFtsData): NoteContent {
+function readNoteContent(note: Note): NoteContent {
   const cacheKey = note._rev ?? note.body ?? ''
   const cached = noteContentCache.get(cacheKey)
   if (cached) {
@@ -90,6 +78,7 @@ export default function ThumbnailNoteListItemView(props: ThumbnailNoteListItemVi
     active,
     focused,
     note,
+    highlights,
     onClick,
     onDblClick,
     onContextMenu,
@@ -112,7 +101,6 @@ export default function ThumbnailNoteListItemView(props: ThumbnailNoteListItemVi
     _conflicts
   } = note
 
-  const ftsData = note._fts
   const isTemplate = bookId === TEMPLATE_BOOK_ID
   const { data, imageUrl: extractedImageUrl } = readNoteContent(note)
 
@@ -204,8 +192,8 @@ export default function ThumbnailNoteListItemView(props: ThumbnailNoteListItemVi
           <NoteStatusIcon status={status} />
           <NoteListItemShareStatusView visibility={share} />
           {emoji && `${emoji} `}
-          {ftsData ? (
-            <HighlightedText highlights={ftsData.titleHighlights}>{title}</HighlightedText>
+          {highlights ? (
+            <HighlightedText highlights={highlights.titleHighlights}>{title}</HighlightedText>
           ) : (
             title
           )}
@@ -225,7 +213,7 @@ export default function ThumbnailNoteListItemView(props: ThumbnailNoteListItemVi
             <NoteListItemSummaryView
               revId={_rev || ''}
               body={body}
-              highlights={ftsData?.bodyHighlights}
+              highlights={highlights?.bodyHighlights}
             />
           )}
         </div>

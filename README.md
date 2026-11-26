@@ -24,6 +24,11 @@ If `emoji` key is found in the front-matter, it is shown before the title.
 
 ## Changelog
 
+### 1.3.0
+
+- Support search highlights on Inkdrop v6.2.0
+- Require Inkdrop v6.2.0 or later
+
 ### 1.2.1
 
 - Fix a crash when reading notes without valid front matter
