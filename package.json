@@ -5,6 +5,10 @@
   "keywords": [],
   "license": "MIT",
   "repository": "https://github.com/yk4to/inkdrop-thumbnail-list",
+  "files": [
+    "lib",
+    "styles"
+  ],
   "main": "./lib/index.js",
   "scripts": {
     "dev": "tsdown --watch",
