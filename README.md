@@ -24,6 +24,14 @@ If `emoji` key is found in the front-matter, it is shown before the title.
 
 ## Changelog
 
+### 1.4.0
+
+- Show the notebook path, the unread dot, and the flash when an agent reads or writes a note
+- Show dates in the app's language and keep them up to date
+- Allow spaces and tabs after the front matter delimiters
+- Build as an ES module and publish only the files the app needs
+- Require Inkdrop v6.5.0 or later
+
 ### 1.3.0
 
 - Support search highlights on Inkdrop v6.2.0
