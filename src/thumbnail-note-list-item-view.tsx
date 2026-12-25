@@ -1,4 +1,4 @@
-import type { NoteSearchHighlights } from '@inkdropapp/types'
+import type { Environment, NoteSearchHighlights } from '@inkdropapp/types'
 import classNames from 'classnames'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -7,6 +7,8 @@ import type { Note, TemplateBookId } from 'inkdrop-model'
 import type React from 'react'
 import { useCallback } from 'react'
 import matter from 'white-matter'
+
+import { getEnv } from './env'
 
 dayjs.extend(relativeTime)
 
@@ -62,16 +64,15 @@ function readNoteContent(note: Note): NoteContent {
   return content
 }
 
-export default function ThumbnailNoteListItemView(props: ThumbnailNoteListItemViewProps) {
-  const StreamlineIcon = inkdrop.components.getComponentClass('StreamlineIcon')!
-  const NoteStatusIcon = inkdrop.components.getComponentClass('NoteStatusIcon')!
-  const HighlightedText = inkdrop.components.getComponentClass('HighlightedText')!
-  const NoteListItemShareStatusView = inkdrop.components.getComponentClass(
-    'NoteListItemShareStatusView'
-  )!
-  const TaskProgressView = inkdrop.components.getComponentClass('TaskProgressView')!
-  const TagList = inkdrop.components.getComponentClass('TagList')!
-  const NoteListItemSummaryView = inkdrop.components.getComponentClass('NoteListItemSummaryView')!
+export function ThumbnailNoteListItemView(props: ThumbnailNoteListItemViewProps) {
+  const { components, config } = getEnv()
+  const StreamlineIcon = components.getComponentClass('StreamlineIcon')!
+  const NoteStatusIcon = components.getComponentClass('NoteStatusIcon')!
+  const HighlightedText = components.getComponentClass('HighlightedText')!
+  const NoteListItemShareStatusView = components.getComponentClass('NoteListItemShareStatusView')!
+  const TaskProgressView = components.getComponentClass('TaskProgressView')!
+  const TagList = components.getComponentClass('TagList')!
+  const NoteListItemSummaryView = components.getComponentClass('NoteListItemSummaryView')!
 
   const {
     listSortKey,
@@ -104,19 +105,19 @@ export default function ThumbnailNoteListItemView(props: ThumbnailNoteListItemVi
   const isTemplate = bookId === TEMPLATE_BOOK_ID
   const { data, imageUrl: extractedImageUrl } = readNoteContent(note)
 
-  const showEmoji = inkdrop.config.get('thumbnail-list.showEmoji')
-  const emojiKey = inkdrop.config.get('thumbnail-list.emojiKeyName') ?? 'emoji'
+  const showEmoji = config.get('thumbnail-list.showEmoji')
+  const emojiKey = config.get('thumbnail-list.emojiKeyName') ?? 'emoji'
   const configuredEmoji = showEmoji ? data[String(emojiKey)] : undefined
   const emoji = typeof configuredEmoji === 'string' ? configuredEmoji : undefined
 
   let imageUrl = extractedImageUrl
-  const thumbnailKey = inkdrop.config.get('thumbnail-list.keyName') ?? 'thumbnail'
+  const thumbnailKey = config.get('thumbnail-list.keyName') ?? 'thumbnail'
   const configuredThumbnail = data[String(thumbnailKey)]
   if (typeof configuredThumbnail === 'string') imageUrl = configuredThumbnail
 
-  const imageStyle = inkdrop.config.get('thumbnail-list.imageStyle')
-  const showSummary = inkdrop.config.get('thumbnail-list.showSummary')
-  const bgColor = inkdrop.config.get('thumbnail-list.bgColor')
+  const imageStyle = config.get('thumbnail-list.imageStyle')
+  const showSummary = config.get('thumbnail-list.showSummary')
+  const bgColor = config.get('thumbnail-list.bgColor')
 
   const classes = classNames({
     'thumbnail-note-list-item-view': true,
@@ -229,15 +230,15 @@ export default function ThumbnailNoteListItemView(props: ThumbnailNoteListItemVi
   )
 }
 
-export function registerAsNoteListItemView() {
-  inkdrop.components.registerClass(
+export function registerAsNoteListItemView(env: Environment) {
+  env.components.registerClass(
     ThumbnailNoteListItemView as React.ComponentType,
     'CustomNoteListItemView'
   )
 }
 
-export function unregisterAsNoteListItemView() {
-  inkdrop.components.deleteClass(
+export function unregisterAsNoteListItemView(env: Environment) {
+  env.components.deleteClass(
     ThumbnailNoteListItemView as React.ComponentType,
     'CustomNoteListItemView'
   )

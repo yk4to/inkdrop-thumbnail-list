@@ -1,5 +1,6 @@
-import type { ConfigSchema, IInkdropPlugin } from '@inkdropapp/types'
+import type { ConfigSchema, Environment, IInkdropPlugin } from '@inkdropapp/types'
 
+import { setEnv } from './env'
 import {
   registerAsNoteListItemView,
   unregisterAsNoteListItemView
@@ -46,12 +47,13 @@ class ThumbnailListPlugin implements IInkdropPlugin {
     }
   }
 
-  activate() {
-    registerAsNoteListItemView()
+  activate(env: Environment) {
+    setEnv(env)
+    registerAsNoteListItemView(env)
   }
 
-  deactivate() {
-    unregisterAsNoteListItemView()
+  deactivate(env: Environment) {
+    unregisterAsNoteListItemView(env)
   }
 }
 
