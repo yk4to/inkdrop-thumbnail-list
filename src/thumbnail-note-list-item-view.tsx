@@ -9,11 +9,9 @@ import { extractImgUrl } from 'extract-img-url'
 import type { Note, TemplateBookId } from 'inkdrop-model'
 import type React from 'react'
 import { useCallback } from 'react'
-import whiteMatter from 'white-matter'
+import matter from 'white-matter'
 
 import { getEnv } from './env'
-
-const matter = (whiteMatter as unknown as { default: typeof whiteMatter }).default
 
 const TEMPLATE_BOOK_ID: TemplateBookId = 'template'
 

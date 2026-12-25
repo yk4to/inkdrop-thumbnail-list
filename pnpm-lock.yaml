@@ -36,8 +36,8 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
       white-matter:
-        specifier: ^0.5.0
-        version: 0.5.0
+        specifier: ^0.6.0
+        version: 0.6.0
 
 packages:
 
@@ -735,8 +735,8 @@ packages:
     resolution: {integrity: sha512-BJ8/l4R5LRE7hW9WdSuGYrLSHi2ynxeFpDFbH0K/CgNeY/tyhk+vO6TYxXC5r5CpUhNVX310xzPsN/H9lCdfOA==}
     engines: {node: '>=14'}
 
-  argparse@2.0.1:
-    resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
+  argparse@3.0.5:
+    resolution: {integrity: sha512-U1dXhyJkpza1NJXMyVfCTWtELao3TFxb8BW060AdsHFNCOtfRxPCCB9vQTthvAJJv7WdSX1wFBc6r4/y/zeiyw==}
 
   balanced-match@4.0.4:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
@@ -812,8 +812,8 @@ packages:
       ajv:
         optional: true
 
-  js-yaml@4.3.0:
-    resolution: {integrity: sha512-1td788aAnnZ5qs7V2QIRl1owjtYpbKt749Y3xauqQgwIIGF/xXWz1wMTEBx5O3LK3lXLVuqXPdPxj2BoFHaW9Q==}
+  js-yaml@5.6.1:
+    resolution: {integrity: sha512-4JvNA7WykflevZVCbqF7eXF6rlAf6MJnjaHtglP4ZL5IILblKtqDvlrQPoGZ9UayRXn+C8SRMCMj7YV7YJlPrw==}
     hasBin: true
 
   lru-cache@11.5.2:
@@ -971,8 +971,8 @@ packages:
   w3c-keyname@2.2.8:
     resolution: {integrity: sha512-dpojBhNsCNN7T82Tm7k26A6G9ML3NkhDsnw9n/eoxSRlVBB4CEtIQ/KTCLI2Fwf3ataSXRhYFkQi3SlnFwPvPQ==}
 
-  white-matter@0.5.0:
-    resolution: {integrity: sha512-/87IxEE5OYwVD1ShWJd+KnHqme5XB5IEZjumvzu/Q910ReQAjg2f+XZTpEK2MOBtZVasplIxIn7Y0tEgMFjSMA==}
+  white-matter@0.6.0:
+    resolution: {integrity: sha512-17n8REK89WzagidWV98bYCbx6gqJqSkwWcj+/773BYgXMfrEf+sQJSrw5gbMusafMqEmxuuGx62nQJCGCOjp2A==}
 
   yuku-ast@0.1.7:
     resolution: {integrity: sha512-2RiMEWv500TixY5rJy6OZd4fSy9WYZKWh6gGbIJ7y7vAGcuCugWOWwOLGaQcRZrXcPUfqtLtvpaJ3SdXtWlhKA==}
@@ -1418,7 +1418,7 @@ snapshots:
 
   ansis@4.3.1: {}
 
-  argparse@2.0.1: {}
+  argparse@3.0.5: {}
 
   balanced-match@4.0.4: {}
 
@@ -1462,9 +1462,9 @@ snapshots:
 
   inkdrop-model@3.0.1: {}
 
-  js-yaml@4.3.0:
+  js-yaml@5.6.1:
     dependencies:
-      argparse: 2.0.1
+      argparse: 3.0.5
 
   lru-cache@11.5.2: {}
 
@@ -1643,9 +1643,9 @@ snapshots:
 
   w3c-keyname@2.2.8: {}
 
-  white-matter@0.5.0:
+  white-matter@0.6.0:
     dependencies:
-      js-yaml: 4.3.0
+      js-yaml: 5.6.1
 
   yuku-ast@0.1.7:
     dependencies:
