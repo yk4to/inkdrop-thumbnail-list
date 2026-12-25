@@ -1,7 +1,10 @@
-import type { Environment, NoteSearchHighlights } from '@inkdropapp/types'
+import type {
+  Environment,
+  NoteListItemLayout,
+  NoteListItemViewProps,
+  RelativeDateTimeProps
+} from '@inkdropapp/types'
 import classNames from 'classnames'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
 import { extractImgUrl } from 'extract-img-url'
 import type { Note, TemplateBookId } from 'inkdrop-model'
 import type React from 'react'
@@ -10,29 +13,16 @@ import matter from 'white-matter'
 
 import { getEnv } from './env'
 
-dayjs.extend(relativeTime)
-
 const TEMPLATE_BOOK_ID: TemplateBookId = 'template'
+
+const ABSOLUTE_DATE_AFTER_MS = 37 * 24 * 60 * 60 * 1000
+
 const NOTE_CONTENT_CACHE_LIMIT = 500
 const noteContentCache = new Map<string, NoteContent>()
 
 interface NoteContent {
   data: Record<string, unknown>
   imageUrl?: string
-}
-
-interface ThumbnailNoteListItemViewProps {
-  listSortKey: string
-  note: Note
-  /** Where a keyword search matched the note's title and body */
-  highlights?: NoteSearchHighlights
-  focused: boolean
-  active: boolean
-  onClick?: (e: React.MouseEvent, note: Note) => void
-  onMiddleClick?: (e: React.MouseEvent, note: Note) => void
-  onDblClick?: (e: React.MouseEvent, note: Note) => void
-  onContextMenu?: (e: React.MouseEvent, note: Note) => void
-  onTagListItemClick?: (e: React.MouseEvent, tagId: string) => void
 }
 
 function normalizeImageUrl(imageUrl: string | undefined) {
@@ -64,15 +54,23 @@ function readNoteContent(note: Note): NoteContent {
   return content
 }
 
-export function ThumbnailNoteListItemView(props: ThumbnailNoteListItemViewProps) {
-  const { components, config } = getEnv()
+// The components below come from Inkdrop's component registry, looked up on each render so
+// other plugins can replace them; they are not created in render.
+/* oxlint-disable react/static-components */
+export function ThumbnailNoteListItemView(props: NoteListItemViewProps) {
+  const { components, config, language } = getEnv()
   const StreamlineIcon = components.getComponentClass('StreamlineIcon')!
   const NoteStatusIcon = components.getComponentClass('NoteStatusIcon')!
   const HighlightedText = components.getComponentClass('HighlightedText')!
+  const NoteListItemSummaryView = components.getComponentClass('NoteListItemSummaryView')!
   const NoteListItemShareStatusView = components.getComponentClass('NoteListItemShareStatusView')!
   const TaskProgressView = components.getComponentClass('TaskProgressView')!
   const TagList = components.getComponentClass('TagList')!
-  const NoteListItemSummaryView = components.getComponentClass('NoteListItemSummaryView')!
+  const NoteListItemNotebookLabel = components.getComponentClass('NoteListItemNotebookLabel')
+  const RelativeDateTime = components.getComponentClass<RelativeDateTimeProps>('RelativeDateTime')!
+  const NoteListItemLayout = components.getComponentClass(
+    'NoteListItemLayout'
+  ) as NoteListItemLayout
 
   const {
     listSortKey,
@@ -80,6 +78,8 @@ export function ThumbnailNoteListItemView(props: ThumbnailNoteListItemViewProps)
     focused,
     note,
     highlights,
+    unread,
+    flash,
     onClick,
     onDblClick,
     onContextMenu,
@@ -119,24 +119,13 @@ export function ThumbnailNoteListItemView(props: ThumbnailNoteListItemViewProps)
   const showSummary = config.get('thumbnail-list.showSummary')
   const bgColor = config.get('thumbnail-list.bgColor')
 
-  const classes = classNames({
-    'thumbnail-note-list-item-view': true,
-    'note-list-item-view': true,
-    active,
-    focused,
+  const classes = classNames('thumbnail-note-list-item-view', status ? `task-${status}` : '', {
     'is-template': isTemplate,
     'is-official-template': isTemplate && !_rev,
     task: status !== 'none',
     'has-thumbnail': !!imageUrl
   })
-
   const timestamp = listSortKey === 'createdAt' ? createdAt : updatedAt
-  const fmt = dayjs(timestamp)
-  const date =
-    updatedAt >= +new Date() - 1000 * 60 * 60 * 24 * 37
-      ? fmt.fromNow(true)
-      : fmt.format('YYYY-MM-DD')
-  const taskState = status ? `task-${status}` : ''
   const isTask = typeof numOfTasks === 'number' && numOfTasks > 0
 
   const handleClick = useCallback(
@@ -177,15 +166,20 @@ export function ThumbnailNoteListItemView(props: ThumbnailNoteListItemViewProps)
   )
 
   return (
-    <div
-      className={`${classes} ${taskState}`}
+    <NoteListItemLayout
+      className={classes}
+      active={active}
+      focused={focused}
+      flash={flash}
+      unread={unread}
       onClick={handleClick}
       onContextMenu={handleContextMenu}
       onDoubleClick={handleDblClick}
       onMouseDown={handleMouseDown}
     >
-      <div className="content">
-        <div className="header">
+      <div className="main">
+        {NoteListItemNotebookLabel && <NoteListItemNotebookLabel note={note} />}
+        <NoteListItemLayout.Header>
           {_conflicts && (
             <StreamlineIcon name="warning-bold" className="note-conflicted-icon inline" />
           )}
@@ -198,10 +192,19 @@ export function ThumbnailNoteListItemView(props: ThumbnailNoteListItemViewProps)
           ) : (
             title
           )}
-        </div>
-        <div className="description">
-          <div className="meta">
-            {!isTemplate && <span className="date">{date}</span>}
+        </NoteListItemLayout.Header>
+        <NoteListItemLayout.Description>
+          <NoteListItemLayout.Meta>
+            {!isTemplate && (
+              <NoteListItemLayout.Date>
+                <RelativeDateTime
+                  value={timestamp}
+                  format="words"
+                  absoluteAfterMs={ABSOLUTE_DATE_AFTER_MS}
+                  locale={language}
+                />
+              </NoteListItemLayout.Date>
+            )}
             {isTask && (
               <TaskProgressView
                 numOfTasks={numOfTasks || 0}
@@ -209,15 +212,11 @@ export function ThumbnailNoteListItemView(props: ThumbnailNoteListItemViewProps)
               />
             )}
             <TagList tagIds={tags} onClickItem={onTagListItemClick} />
-          </div>
+          </NoteListItemLayout.Meta>
           {showSummary && (
-            <NoteListItemSummaryView
-              revId={_rev || ''}
-              body={body}
-              highlights={highlights?.bodyHighlights}
-            />
+            <NoteListItemSummaryView body={body} highlights={highlights?.bodyHighlights} />
           )}
-        </div>
+        </NoteListItemLayout.Description>
       </div>
       {imageUrl && (
         <div className="thumbnail">
@@ -226,7 +225,7 @@ export function ThumbnailNoteListItemView(props: ThumbnailNoteListItemViewProps)
           </div>
         </div>
       )}
-    </div>
+    </NoteListItemLayout>
   )
 }
 

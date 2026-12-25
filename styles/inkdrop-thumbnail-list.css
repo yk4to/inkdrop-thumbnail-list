@@ -1,10 +1,11 @@
 .thumbnail-note-list-item-view.note-list-item-view.has-thumbnail {
-  display: grid;
-  width: 100%;
-  grid-template-columns: minmax(0, 1fr) 80px;
+  > .unread-indicator {
+    right: 92px;
+  }
 
-  .content {
-    width: 100%;
+  > .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 80px;
   }
   .thumbnail {
     flex-basis: 200px;

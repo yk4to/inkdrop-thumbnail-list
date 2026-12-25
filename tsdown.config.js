@@ -11,6 +11,6 @@ export default defineConfig({
   treeshake: true,
   deps: {
     neverBundle: ['react', 'react/jsx-runtime', 'inkdrop'],
-    alwaysBundle: ['classnames', 'dayjs', 'extract-img-url', 'white-matter']
+    alwaysBundle: ['classnames', 'extract-img-url', 'white-matter']
   }
 })
